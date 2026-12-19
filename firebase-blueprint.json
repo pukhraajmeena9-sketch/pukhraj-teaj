@@ -1,0 +1,531 @@
+{
+  "entities": {
+    "Workspace": {
+      "title": "Workspace",
+      "description": "Strictly isolated tenant workspace root document keyed by the leader's Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "workspaceId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "challengeStartDate": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "leaders": {
+          "type": "array",
+          "description": "Bounded list of leader names in this isolated workspace (max 100)."
+        },
+        "leaderPins": {
+          "type": "object",
+          "description": "Map of leader name to local UI PIN."
+        },
+        "leaderMembers": {
+          "type": "object",
+          "description": "Map of leader name to array of team member names."
+        },
+        "completedTrainees": {
+          "type": "array",
+          "description": "Bounded list of trainee names who completed training."
+        },
+        "spreadsheetId": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "spreadsheetTitle": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "workspaceType": {
+          "type": "string",
+          "enum": ["parent", "child"]
+        },
+        "parentWorkspaceId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "childMasterName": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "workspaceId",
+        "challengeStartDate",
+        "leaders",
+        "leaderPins",
+        "leaderMembers",
+        "completedTrainees",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SubMasterAccount": {
+      "title": "SubMasterAccount",
+      "description": "Child Master account registration created by a Parent Master Admin, pointing to a strictly isolated child workspace.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "parentOwnerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "parentWorkspaceId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "designatedEmail": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "childPin": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 20
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "revoked"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "parentOwnerId",
+        "parentWorkspaceId",
+        "name",
+        "designatedEmail",
+        "childPin",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "EmailApprovalRecord": {
+      "title": "EmailApprovalRecord",
+      "description": "Master Leader approval workflow record for verified Google user emails; unapproved emails are blocked from Firestore sync.",
+      "type": "object",
+      "properties": {
+        "emailKey": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 128
+        },
+        "requesterUid": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "approved", "rejected"]
+        },
+        "reviewedByEmail": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "reviewNote": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "requestedAtLabel": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "reviewedAtLabel": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "masterWorkspaceId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "emailKey",
+        "email",
+        "requesterUid",
+        "displayName",
+        "status",
+        "reviewedByEmail",
+        "reviewNote",
+        "requestedAtLabel",
+        "reviewedAtLabel",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ProspectRecord": {
+      "title": "ProspectRecord",
+      "description": "Individual prospect or pipeline entry strictly scoped to ownerId and workspaceId.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "workspaceId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "leader": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "member": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "phone": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "zone": {
+          "type": "string",
+          "enum": ["Done", "Pending"]
+        },
+        "stage": {
+          "type": "string",
+          "enum": [
+            "Name List",
+            "Info",
+            "Detail",
+            "Plan Line",
+            "Complete Plan",
+            "Follow Up",
+            "Signup",
+            "Training"
+          ]
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "dateKey": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "connectupAt": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "slotNumber": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "workspaceId",
+        "leader",
+        "name",
+        "phone",
+        "zone",
+        "stage",
+        "note",
+        "dateKey",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "DailyLogRecord": {
+      "title": "DailyLogRecord",
+      "description": "Date-wise daily activity summary strictly scoped to ownerId and workspaceId.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "workspaceId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "leader": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "member": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "date": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "callsDone": {
+          "type": "number"
+        },
+        "infoGiven": {
+          "type": "number"
+        },
+        "detailGiven": {
+          "type": "number"
+        },
+        "plansShown": {
+          "type": "number"
+        },
+        "signups": {
+          "type": "number"
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "createdAtLabel": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "workspaceId",
+        "leader",
+        "date",
+        "callsDone",
+        "infoGiven",
+        "plansShown",
+        "signups",
+        "note",
+        "createdAtLabel",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "TrainingRecordDoc": {
+      "title": "TrainingRecordDoc",
+      "description": "Training modules, 20-day checklist, and 18-step SOP completion state strictly scoped to ownerId and workspaceId.",
+      "type": "object",
+      "properties": {
+        "traineeName": {
+          "type": "string",
+          "maxLength": 150
+        },
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "workspaceId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "trainingHistory": {
+          "type": "array",
+          "description": "Bounded historical array of completed training events ({ trainingName, completedAt }, max 200)."
+        },
+        "trainerNames": {
+          "type": "object",
+          "description": "Optional map of moduleId to trainer name."
+        },
+        "c1": {
+          "type": "object"
+        },
+        "c2": {
+          "type": "object"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "traineeName",
+        "ownerId",
+        "workspaceId",
+        "trainingHistory",
+        "c1",
+        "c2",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "MemberAttendanceRecord": {
+      "title": "MemberAttendanceRecord",
+      "description": "Date-wise attendance status for a Team Member strictly scoped to ownerId and workspaceId.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "workspaceId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "leader": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "memberName": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "date": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Absent", "Present"]
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "markedAt": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "workspaceId",
+        "leader",
+        "memberName",
+        "date",
+        "status",
+        "markedAt",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/emailApprovals/{emailKey}": {
+      "schema": { "$ref": "#/entities/EmailApprovalRecord" },
+      "description": "Email approval requests and Master Leader authorization decisions gating all workspace Firestore access."
+    },
+    "/subMasterAccounts/{childId}": {
+      "schema": { "$ref": "#/entities/SubMasterAccount" },
+      "description": "Registry of Child Master accounts created by Parent Master Admins for isolated sub-master workspaces."
+    },
+    "/workspaces/{workspaceId}": {
+      "schema": { "$ref": "#/entities/Workspace" },
+      "description": "Isolated tenant workspace root document (parent UID or active child workspace ID)."
+    },
+    "/workspaces/{workspaceId}/prospects/{prospectId}": {
+      "schema": { "$ref": "#/entities/ProspectRecord" },
+      "description": "Isolated prospect records strictly owned by the authorized parent or child workspace owner."
+    },
+    "/workspaces/{workspaceId}/dailyLogs/{logId}": {
+      "schema": { "$ref": "#/entities/DailyLogRecord" },
+      "description": "Isolated daily activity logs strictly owned by the authorized parent or child workspace owner."
+    },
+    "/workspaces/{workspaceId}/trainingRecords/{traineeId}": {
+      "schema": { "$ref": "#/entities/TrainingRecordDoc" },
+      "description": "Isolated trainee checklist and module progress records strictly owned by the authorized parent or child workspace owner."
+    },
+    "/workspaces/{workspaceId}/memberAttendance/{attendanceId}": {
+      "schema": { "$ref": "#/entities/MemberAttendanceRecord" },
+      "description": "Isolated team member attendance records strictly owned by the authorized parent or child workspace owner."
+    }
+  }
+}
